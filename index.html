@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>Obsidian TV</title>
+<link rel="stylesheet" href="css/obsidian.css">
+<style>
+  /* Boot screen — the eye wakes, breathes and glances */
+  #eye { position: absolute; left: 960px; top: 420px; transition: transform 1.4s var(--ease); }
+  .wake   { animation: wake 2.2s var(--ease) backwards; }
+  .breathe{ animation: breathe 5s ease-in-out infinite; }
+  .pulse-ring { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px;
+    box-sizing: border-box; border-radius: 50%; border: 1px solid var(--muted); opacity: 0;
+    animation: pulse 5s ease-out 1.6s infinite; }
+  .blob-a { position: absolute; left: -190px; top: -190px; width: 380px; height: 380px;
+    background: conic-gradient(#0a0a0b,#e8ebef,#3a3d42,#fff,#16171a,#aab0b8,#0a0a0b);
+    filter: blur(34px); opacity: .75; border-radius: 50%; animation: morph 11s linear infinite; }
+  .blob-b { position: absolute; left: -150px; top: -150px; width: 300px; height: 300px; border-radius: 50%;
+    background: conic-gradient(from 90deg,#111,#fff,#6e737a,#050506,#d4d8de,#222,#111);
+    filter: blur(5px); animation: morph 9s linear infinite reverse; }
+  #pupil { position: absolute; width: 200px; height: 200px; margin: -100px; border-radius: 50%;
+    background: radial-gradient(circle,#000 55%,rgba(0,0,0,0) 72%);
+    transition: left 1s var(--ease), top 1s var(--ease); }
+  #spark { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 30px 12px rgba(230,236,244,.55);
+    transition: left .8s var(--ease), top .8s var(--ease); }
+  .orbit-persp { perspective: 900px; }
+  .orbit-tilt  { transform-style: preserve-3d; transform: rotateX(-14deg); }
+  #orbit { transform-style: preserve-3d; animation: orbit 24s linear infinite; }
+  .orbit-dot { position: absolute; width: 4px; height: 4px; margin: -2px; border-radius: 50%;
+    background: var(--bright); opacity: .7; }
+  #title { position: absolute; left: 0; right: 0; top: 780px; margin: 0; display: flex;
+    justify-content: center; perspective: 700px; font-weight: 400; font-size: 88px; }
+  #title span { display: inline-block; white-space: pre; }
+  .enter { position: absolute; left: 0; right: 0; bottom: 56px; margin: auto; width: 160px;
+    text-align: center; padding: 12px; font-size: 22px; color: var(--muted); }
+
+  @keyframes breathe { 0%,100% { transform: scale(.94); } 50% { transform: scale(1.06); } }
+  @keyframes morph {
+    0%,100% { border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; transform: rotate(0deg); }
+    33%  { border-radius: 44% 56% 38% 62% / 60% 42% 58% 40%; }
+    66%  { border-radius: 52% 48% 63% 37% / 40% 62% 38% 60%; }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes wake  { from { opacity: 0; transform: scale(.05); } to { opacity: 1; transform: none; } }
+  @keyframes orbit { to { transform: rotateY(360deg); } }
+  @keyframes speak { from { opacity: 0; transform: translate3d(0,30px,-300px) rotateX(-80deg); filter: blur(12px); }
+                     to   { opacity: 1; transform: none; filter: blur(0); } }
+  @keyframes pulse { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+</style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div id="eye" aria-hidden="true">
+      <div class="wake">
+        <div class="breathe">
+          <div class="pulse-ring"></div>
+          <div class="blob-a"></div>
+          <div class="blob-b"></div>
+          <div id="pupil"></div>
+          <div id="spark"></div>
+        </div>
+        <div class="orbit-persp"><div class="orbit-tilt"><div id="orbit"></div></div></div>
+      </div>
+    </div>
+
+    <h1 id="title" aria-label="Welcome Home"></h1>
+
+    <a class="enter" href="home.html">Enter</a>
+  </main>
+
+  <script src="js/boot.js"></script>
+</body>
+</html>

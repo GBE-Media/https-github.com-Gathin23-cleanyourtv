@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>Obsidian TV — Home</title>
+<link rel="stylesheet" href="css/obsidian.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+
+    <!-- Backdrop: a slowly rotating tunnel of rings, lower-right -->
+    <div class="tunnel" id="tunnel" aria-hidden="true">
+      <div class="tunnel-spin" id="rings"></div>
+    </div>
+
+    <!-- Parent label, shown inside a submenu -->
+    <button type="button" class="corner-link rise" id="back" style="display:none"></button>
+
+    <!-- The menu wheel -->
+    <nav class="wheel-nav" aria-label="Menu">
+      <div class="wheel-stack" id="stack" style="top:540px"></div>
+    </nav>
+
+  </main>
+
+  <script src="js/wheel.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

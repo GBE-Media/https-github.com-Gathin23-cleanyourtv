@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>Obsidian TV — Playback</title>
+<link rel="stylesheet" href="css/obsidian.css">
+<style>
+  /* Player uses Outfit for the body, Michroma only for the title */
+  .stage.player { font-family: var(--font-body); }
+  .scene { position: absolute; left: 0; top: 0; width: 2200px; height: 1080px;
+    animation: pan 30s linear infinite alternate; }
+  .scene-grad { position: absolute; inset: 0;
+    background: linear-gradient(180deg,#050608 0%,#3a3f47 52%,#c9ced6 62%,#14161a 63%,#000 100%); }
+  .scene-sun { position: absolute; left: 760px; top: 420px; width: 420px; height: 420px;
+    border-radius: 50%; background: radial-gradient(circle,#fff 0 30%,rgba(230,236,244,0) 68%); }
+  .scene-ridge { position: absolute; left: 0; top: 560px; width: 2200px; height: 520px; background: #030304;
+    clip-path: polygon(0 40%,12% 18%,22% 36%,34% 8%,45% 34%,58% 30%,70% 2%,82% 32%,91% 20%,100% 38%,100% 100%,0 100%); }
+  .scrim { position: absolute; inset: 0; background: linear-gradient(0deg,rgba(0,0,0,.95),rgba(0,0,0,0) 45%); }
+
+  .home { position: absolute; left: 96px; top: 56px; display: flex; align-items: center; gap: 14px;
+    font-size: 26px; color: var(--bright); }
+  .home:hover { color: #fff; }
+
+  .controls { position: absolute; left: 96px; bottom: 72px; display: flex; flex-direction: column; gap: 32px;
+    transition: right var(--t-panel) var(--ease); }
+  .controls h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 48px; }
+  .progress { position: relative; height: 8px; border-radius: 4px; background: var(--dim); }
+  .progress-fill { height: 8px; width: 62%; border-radius: 4px;
+    background: linear-gradient(90deg,#6e737a,#fff); animation: play 40s linear infinite; }
+  .progress-head { position: absolute; top: -10px; left: 62%; width: 28px; height: 28px; margin-left: -14px;
+    border-radius: 50%; background: #fff; box-shadow: 0 0 28px 8px rgba(225,232,242,.6);
+    animation: head 40s linear infinite; }
+  .timerow { display: flex; align-items: center; justify-content: space-between; font-size: 26px; }
+  .transport { display: flex; align-items: center; gap: 28px; }
+  .play { width: 96px; height: 96px; border: 0; border-radius: 50%;
+    background: linear-gradient(160deg,#fff,#a4aab2); display: flex; align-items: center; justify-content: center; }
+  .quick { height: 72px; padding: 0 36px; border-radius: 40px; border: 1px solid var(--muted);
+    background: rgba(0,0,0,.5); color: #fff; font-size: 26px; }
+
+  .panel { position: absolute; right: 40px; top: 40px; bottom: 40px; width: 480px; box-sizing: border-box;
+    padding: 48px 40px; border-radius: 32px; background: rgba(10,11,13,.82); backdrop-filter: blur(30px);
+    border: 1px solid rgba(255,255,255,.18); display: flex; flex-direction: column; gap: 40px;
+    animation: in .6s var(--ease); }
+  .panel h2 { margin: 0; font-size: 36px; font-weight: 400; }
+  .field { display: flex; flex-direction: column; gap: 16px; }
+  .field > span { font-size: 24px; color: var(--label); }
+  .modes { display: flex; gap: 10px; }
+  .mode { flex-grow: 1; height: 60px; border-radius: 30px; border: 1px solid var(--steel); font-size: 22px;
+    background: transparent; color: var(--bright); }
+  .mode[aria-pressed="true"] { background: var(--bright); color: #000; }
+  .volrow { display: flex; justify-content: space-between; font-size: 24px; color: var(--label); }
+  .voltrack { height: 10px; border-radius: 5px; background: var(--track); }
+  .volfill { height: 10px; border-radius: 5px; background: var(--bright); width: 24%; }
+  .volbtns { display: flex; gap: 12px; }
+  .volbtn { flex-grow: 1; height: 60px; border-radius: 30px; border: 1px solid var(--steel);
+    background: transparent; color: #fff; font-size: 30px; }
+  .eq { display: flex; align-items: flex-end; gap: 10px; height: 140px; }
+  .eq span { flex-grow: 1; height: 140px; border-radius: 4px; background: linear-gradient(#fff,#4a4e55);
+    transform-origin: bottom; transform: scaleY(.5); }
+
+  button { font-family: var(--font-body); cursor: pointer; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+
+  @keyframes pan  { from { transform: translateX(0); } to { transform: translateX(-160px); } }
+  @keyframes play { from { width: 62%; } to { width: 70%; } }
+  @keyframes head { from { left: 62%; } to { left: 70%; } }
+  @keyframes eq   { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+  @keyframes in   { from { transform: translateX(560px); } to { transform: none; } }
+</style>
+</head>
+<body>
+  <main class="stage player">
+    <div class="scene" aria-hidden="true">
+      <div class="scene-grad"></div>
+      <div class="scene-sun"></div>
+      <div class="scene-ridge"></div>
+    </div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <a class="home" href="home.html">
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"></path></svg>Home</a>
+
+    <div class="controls" id="controls">
+      <h1>Perihelion</h1>
+      <div class="progress">
+        <div class="progress-fill" id="fill"></div>
+        <div class="progress-head" id="head"></div>
+      </div>
+      <div class="timerow">
+        <span>1:20:14</span>
+        <div class="transport">
+          <button type="button" class="play" id="play" aria-label="Pause">
+            <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24"><path id="playIcon" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#000"></path></svg>
+          </button>
+          <button type="button" class="quick" id="quick" aria-expanded="true">Quick settings</button>
+        </div>
+        <span>2:08:00</span>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel" aria-label="Quick settings">
+      <h2>Quick settings</h2>
+      <div class="field">
+        <span>Picture</span>
+        <div class="modes" id="modes"></div>
+      </div>
+      <div class="field">
+        <div class="volrow"><span>Volume</span><span id="volVal">24</span></div>
+        <div class="voltrack"><div class="volfill" id="volFill"></div></div>
+        <div class="volbtns">
+          <button type="button" class="volbtn" id="volDown" aria-label="Volume down">&minus;</button>
+          <button type="button" class="volbtn" id="volUp" aria-label="Volume up">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>Sound, spatial audio</span>
+        <div class="eq" id="eq" aria-hidden="true"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="js/player.js"></script>
+</body>
+</html>

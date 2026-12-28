@@ -1,0 +1,13 @@
+{
+  "id": "com.gbemedia.obsidiantv",
+  "version": "1.0.0",
+  "vendor": "GBE-Media",
+  "type": "web",
+  "main": "index.html",
+  "title": "Obsidian TV",
+  "icon": "icons/icon-80.png",
+  "largeIcon": "icons/icon-130.png",
+  "iconColor": "#000000",
+  "bgColor": "#000000",
+  "disableBackHistoryAPI": true
+}
