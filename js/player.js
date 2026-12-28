@@ -66,16 +66,38 @@
     volFill.style.width = state.vol + '%';
   }
 
-  play.addEventListener('click', function () { state.playing = !state.playing; paintPlay(); });
-  quick.addEventListener('click', function () { state.panel = !state.panel; paintPanel(); });
-  document.getElementById('volUp').addEventListener('click', function () { state.vol = Math.min(100, state.vol + 4); paintVol(); });
-  document.getElementById('volDown').addEventListener('click', function () { state.vol = Math.max(0, state.vol - 4); paintVol(); });
+  var volUp = document.getElementById('volUp');
+  var volDown = document.getElementById('volDown');
+  var homeLink = document.querySelector('.home');
 
-  /* Remote-friendly: Back/Escape returns Home, space toggles play */
+  play.addEventListener('click', function () { state.playing = !state.playing; paintPlay(); });
+  quick.addEventListener('click', function () { state.panel = !state.panel; paintPanel(); focusAt(2); });
+  volUp.addEventListener('click', function () { state.vol = Math.min(100, state.vol + 4); paintVol(); });
+  volDown.addEventListener('click', function () { state.vol = Math.max(0, state.vol - 4); paintVol(); });
+
+  /* Explicit D-pad focus ring — deterministic, no reliance on TV spatial-nav */
+  var ring = [], fi = 1;
+  function buildFocus() {
+    ring = [homeLink, play, quick];
+    if (state.panel) ring = ring.concat([].slice.call(modesEl.children), [volDown, volUp]);
+    if (fi >= ring.length) fi = ring.length - 1;
+  }
+  function focusAt(i) {
+    buildFocus();
+    fi = (i + ring.length) % ring.length;
+    ring[fi].focus();
+  }
+
+  /* Desktop keys + LG Magic Remote (D-pad, OK = 13, Back = 461) */
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'ArrowLeft') { location.href = 'home.html'; }
-    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); state.playing = !state.playing; paintPlay(); }
+    var k = e.key, c = e.keyCode;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || c === 39 || c === 40) { e.preventDefault(); focusAt(fi + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || c === 37 || c === 38) { e.preventDefault(); focusAt(fi - 1); }
+    else if (k === 'Enter' || c === 13) { e.preventDefault(); (ring[fi] || play).click(); }
+    else if (k === ' ' || c === 32) { e.preventDefault(); state.playing = !state.playing; paintPlay(); }
+    else if (k === 'Escape' || k === 'GoBack' || c === 27 || c === 461) { e.preventDefault(); location.href = 'home.html'; }
   });
 
   paintModes(); paintPlay(); paintPanel(); paintVol();
+  focusAt(1);   // start on the play button
 })();

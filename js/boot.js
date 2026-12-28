@@ -57,4 +57,15 @@
     });
     stage.addEventListener('pointerleave', function () { gaze(0, 0); });
   }
+
+  // Remote / keyboard: OK, Right, Down or Space enters Home
+  var enter = document.querySelector('.enter');
+  if (enter) { try { enter.focus(); } catch (err) {} }
+  window.addEventListener('keydown', function (e) {
+    var k = e.key, c = e.keyCode;
+    if (k === 'Enter' || k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' ||
+        c === 13 || c === 39 || c === 40 || c === 32) {
+      location.href = 'home.html';
+    }
+  });
 })();

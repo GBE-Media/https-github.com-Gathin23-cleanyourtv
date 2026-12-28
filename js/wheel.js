@@ -63,6 +63,7 @@
       btn.type = 'button';
       btn.className = 'wheel-item';
       btn.style.fontSize = self.size;
+      btn.tabIndex = -1;   // the wheel drives selection itself; keep the TV focus engine out of it
       btn.setAttribute('aria-label', word);
 
       var letters = document.createElement('span');
@@ -153,13 +154,16 @@
       self.step(e.deltaY > 0 ? 1 : -1);
     }, { passive: true });
 
+    // Covers desktop keys and the LG Magic Remote (D-pad + OK + Back = keyCode 461)
     target.addEventListener('keydown', function (e) {
-      var k = e.key;
-      if (k === 'ArrowDown' || k === 'ArrowUp') {
-        e.preventDefault(); self.stopAuto(); self.step(k === 'ArrowDown' ? 1 : -1);
-      } else if (k === 'ArrowRight' || k === 'Enter') {
+      var k = e.key, c = e.keyCode;
+      if (k === 'ArrowDown' || c === 40) {
+        e.preventDefault(); self.stopAuto(); self.step(1);
+      } else if (k === 'ArrowUp' || c === 38) {
+        e.preventDefault(); self.stopAuto(); self.step(-1);
+      } else if (k === 'ArrowRight' || k === 'Enter' || c === 39 || c === 13) {
         e.preventDefault(); self.stopAuto(); self.onActivate(self.sel, self.words[self.sel]);
-      } else if (k === 'ArrowLeft' || k === 'Escape') {
+      } else if (k === 'ArrowLeft' || k === 'Escape' || k === 'GoBack' || c === 37 || c === 27 || c === 461) {
         e.preventDefault(); self.stopAuto(); self.onBack();
       }
     });
